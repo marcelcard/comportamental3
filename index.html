@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Simulador CNSC - Profesional Especializado</title>
+  <style>
+    :root {
+      --bg-color: #f2f2f7;
+      --card-bg: #ffffff;
+      --primary: #007aff;
+      --text: #1c1c1e;
+      --text-muted: #8e8e93;
+      --border: #e5e5ea;
+      --success: #34c759;
+      --error: #ff3b30;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 12px 100px 12px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 10px;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .q-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+
+    .q-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(0, 122, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .q-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      background: #f8f8fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .opt-btn:active {
+      background: #e5e5ea;
+      transform: scale(0.99);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: rgba(0, 122, 255, 0.08);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: rgba(52, 199, 89, 0.12);
+      color: #1b7a32;
+      border: 1px solid rgba(52, 199, 89, 0.3);
+    }
+
+    .feedback.incorrect {
+      background: rgba(255, 59, 48, 0.12);
+      color: #b91c1c;
+      border: 1px solid rgba(255, 59, 48, 0.3);
+    }
+
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      z-index: 100;
+    }
+
+    .score-info {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .score-val {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .submit-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .submit-btn:active {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Simulador CNSC (Código 222)</h1>
+    <p>50 Preguntas | Nivel Profesional Especializado</p>
+  </div>
+
+  <div id="quiz-container"></div>
+
+  <div class="sticky-bar">
+    <div class="score-info">
+      Puntaje: <span id="score-display" class="score-val">-- / 100</span>
+    </div>
+    <button class="submit-btn" onclick="evaluarExam()">Calcular Puntaje</button>
+  </div>
+
+  <script>
+    const questions = [
+      // Bloque 1
+      { id: 1, tag: "Toma de Decisiones", text: "Ante vacíos normativos en un procedimiento técnico, emito mi concepto profesional fundamentado en los principios generales del derecho administrativo sin postergar el trámite.", correct: "E", exp: "Correcto. El profesional grado 10 debe tomar la iniciativa y resolver sin postergar con base en los principios jurídicos." },
+      { id: 2, tag: "Toma de Decisiones", text: "Si la alta dirección solicita ajustar un dictamen especializado sin sustento jurídico o técnico claro, adecúo la redacción para evitar fricciones institucionales.", correct: "A", exp: "Correcto (Muy en desacuerdo). Ceder en el criterio técnico sin sustento resta la máxima puntuación en integridad y autonomía." },
+      { id: 3, tag: "Toma de Decisiones", text: "Asumo personalmente las implicaciones legales e institucionales de las decisiones tomadas bajo mi responsabilidad directiva o técnica.", correct: "E", exp: "Correcto. Asumir la responsabilidad completa de las firmas y dictámenes es el comportamiento esperado." },
+      { id: 4, tag: "Toma de Decisiones", text: "Prefiero elevar a consulta de mi superior jerárquico situaciones operativas complejas antes de tomar una postura técnica inicial.", correct: "A", exp: "Correcto (Muy en desacuerdo). En el nivel especializado se exige proactividad e iniciativa técnica previa." },
+      { id: 5, tag: "Toma de Decisiones", text: "Ante imprevistos de alta urgencia, selecciono la alternativa que mejor equilibre el cumplimiento de la norma y la continuidad del servicio público.", correct: "E", exp: "Correcto. Equilibra oportunidad y legalidad en situaciones críticas." },
+
+      // Bloque 2
+      { id: 6, tag: "Transparencia", text: "Si un usuario o contratista me ofrece una atención informal sin intención aparente de soborno, la acepto para mantener buenas relaciones institucionales.", correct: "A", exp: "Correcto (Muy en desacuerdo). Ética pública absoluta: no se aceptan dádivas ni atenciones de ningún tipo." },
+      { id: 7, tag: "Transparencia", text: "Reporto de forma inmediata y por los canales oficiales cualquier indicio de manipulación de información pública en los procesos a mi cargo.", correct: "E", exp: "Correcto. Transparencia activa y denuncia obligatoria frente a irregularidades." },
+      { id: 8, tag: "Transparencia", text: "Si detecto un error mecanográfico en un acto administrativo que no altera el sentido sustancial de la decisión, evito reportarlo para no dilatar los tiempos de entrega.", correct: "A", exp: "Correcto (Muy en desacuerdo). Rigor procesal pleno en los documentos oficiales." },
+      { id: 9, tag: "Transparencia", text: "Mantengo absoluta imparcialidad técnica en la evaluación de propuestas, ignorando recomendaciones o sugerencias de actores externos.", correct: "E", exp: "Correcto. Imparcialidad objetiva en las actuaciones públicas." },
+      { id: 10, tag: "Transparencia", text: "Utilizo las bases de datos de la entidad únicamente para el estricto cumplimiento de mis funciones asignadas.", correct: "E", exp: "Correcto. Uso exclusivo y responsable de los recursos de información estatal." },
+
+      // Bloque 3
+      { id: 11, tag: "Pensamiento Analítico", text: "Corroboro la validez estadística y la trazabilidad de la información antes de integrarla en diagnósticos del plan de desarrollo.", correct: "E", exp: "Correcto. Rigor analítico en la verificación de fuentes de datos." },
+      { id: 12, tag: "Pensamiento Analítico", text: "Al analizar una problemática sectorial, identifico las variables críticas y sus relaciones causa-efecto antes de proponer líneas de acción.", correct: "E", exp: "Correcto. Descomposición estructurada de problemas complejos." },
+      { id: 13, tag: "Pensamiento Analítico", text: "Priorizo las actividades diarias según el volumen de solicitudes recibidas en lugar del impacto estratégico institucional.", correct: "A", exp: "Correcto (Muy en desacuerdo). El análisis exige priorizar por impacto estratégico y urgencia real, no por mera reactividad." },
+      { id: 14, tag: "Pensamiento Analítico", text: "Estructuro escenarios prospectivos a mediano y largo plazo para anticipar posibles fallas en la ejecución de programas públicos.", correct: "E", exp: "Correcto. Visión prospectiva y prevención de riesgos." },
+      { id: 15, tag: "Pensamiento Analítico", text: "Reduzco la complejidad de normas extensas extrayendo los criterios aplicables de forma rápida para orientar la toma de decisiones.", correct: "E", exp: "Correcto. Capacidad de síntesis técnico-normativa." },
+
+      // Bloque 4
+      { id: 16, tag: "Orientación a Resultados", text: "Monitoreo continuamente los avances de los proyectos a mi cargo para aplicar alertas tempranas y correcciones de rumbo.", correct: "E", exp: "Correcto. Seguimiento activo a indicadores y cumplimiento de metas." },
+      { id: 17, tag: "Orientación a Resultados", text: "Considero que cumplir con el horario laboral es suficiente, independientemente de si se alcanzaron las metas asociadas a la jornada.", correct: "A", exp: "Correcto (Muy en desacuerdo). Orientación al logro efectivo, no al mero cumplimiento del tiempo presencial." },
+      { id: 18, tag: "Orientación a Resultados", text: "Elimino actividades redundantes dentro de los flujos de trabajo para agilizar la entrega de conceptos técnicos.", correct: "E", exp: "Correcto. Optimización de procesos y eliminación de cuellos de botella." },
+      { id: 19, tag: "Orientación a Resultados", text: "Si un indicador de gestión muestra desviaciones negativas, ajusto la meta hacia abajo para asegurar su cumplimiento formal.", correct: "A", exp: "Correcto (Muy en desacuerdo). Las metas no se rebajan para ocultar fallas; se rediseña la estrategia." },
+      { id: 20, tag: "Orientación a Resultados", text: "Mantengo la rigurosidad técnica en los entregables aun cuando existan presiones por acortar los plazos institucionales.", correct: "E", exp: "Correcto. Calidad garantizada aun bajo escenarios de urgencia." },
+
+      // Bloque 5
+      { id: 21, tag: "Orientación al Usuario", text: "Adapto la terminología técnica a un lenguaje claro y accesible al proyectar respuestas dirigidas a la ciudadanía.", correct: "E", exp: "Correcto. Lenguaje claro e incluyente en la función pública." },
+      { id: 22, tag: "Orientación al Usuario", text: "Si un ciudadano solicita información que no es competencia de mi área, me limito a indicar la falta de competencia sin brindar orientación sobre la dependencia correcta.", correct: "A", exp: "Correcto (Muy en desacuerdo). Servicio orientado a guiar integralmente al usuario." },
+      { id: 23, tag: "Orientación al Usuario", text: "Considero las particularidades culturales y territoriales de la población al diseñar e implementar estrategias de atención pública.", correct: "E", exp: "Correcto. Enfoque diferencial e incluyente." },
+      { id: 24, tag: "Orientación al Usuario", text: "Analizo de forma sistemática las peticiones y quejas recurrentes para proponer mejoras en los trámites institucionales.", correct: "E", exp: "Correcto. Uso de PQRS como insumo de mejora continua." },
+      { id: 25, tag: "Orientación al Usuario", text: "Mantenemos el mismo estándar de atención respetuosa e incluyente sin importar la actitud de la persona que formula la solicitud.", correct: "E", exp: "Correcto. Imparcialidad y templanza en la atención ciudadana." },
+
+      // Bloque 6
+      { id: 26, tag: "Liderazgo de Equipos", text: "Fomento que los miembros del equipo expongan posturas técnicas divergentes para enriquecer la toma de decisiones.", correct: "E", exp: "Correcto. Apertura a consensos e integración interdisciplinaria." },
+      { id: 27, tag: "Liderazgo de Equipos", text: "Al delegar actividades estratégicas, aseguro la claridad en los alcances e indicadores de entrega requeridos.", correct: "E", exp: "Correcto. Delegación efectiva con marco de responsabilidad claro." },
+      { id: 28, tag: "Liderazgo de Equipos", text: "En proyectos interdisciplinarios, procuro que las prioridades de mi profesión prevalezcan sobre los enfoques de otras áreas.", correct: "A", exp: "Correcto (Muy en desacuerdo). Prevalece el objetivo institucional por encima del sesgo disciplinar." },
+      { id: 29, tag: "Liderazgo de Equipos", text: "Asumo un rol proactivo en la mediación pacífica cuando surgen desacuerdos o tensiones en el equipo de trabajo.", correct: "E", exp: "Correcto. Gestión constructiva del clima organizacional." },
+      { id: 30, tag: "Liderazgo de Equipos", text: "Reconozco públicamente los aportes de los colaboradores en la consecución de los logros del área.", correct: "E", exp: "Correcto. Motivación y visibilización del esfuerzo colectivo." },
+
+      // Bloque 7
+      { id: 31, tag: "Aprendizaje Continuo", text: "Me capacito de manera autónoma en el uso de herramientas tecnológicas para optimizar el análisis de datos en la gestión pública.", correct: "E", exp: "Correcto. Autoformación orientada al impacto del servicio." },
+      { id: 32, tag: "Adaptación al Cambio", text: "Siento resistencia a modificar las metodologías tradicionales de trabajo cuando la entidad implementa sistemas de transformación digital.", correct: "A", exp: "Correcto (Muy en desacuerdo). Flexibilidad y apertura hacia la innovación tecnológica." },
+      { id: 33, tag: "Aprendizaje Continuo", text: "Incorporo las recomendaciones recibidas en evaluaciones de desempeño para reestructurar mis planes de mejora individual.", correct: "E", exp: "Correcto. Humildad profesional y autocuidado del desempeño." },
+      { id: 34, tag: "Aprendizaje Continuo", text: "Considero los errores en proyectos pasados como insumos metodológicos para no repetir fallas en nuevas iniciativas.", correct: "E", exp: "Correcto. Incorporación sistemática de lecciones aprendidas." },
+      { id: 35, tag: "Adaptación al Cambio", text: "Mantengo una actitud positiva y adaptativa ante reestructuraciones administrativas o reasignaciones de funciones.", correct: "E", exp: "Correcto. Resiliencia ante transiciones institucionales." },
+
+      // Bloque 8
+      { id: 36, tag: "Compromiso Organizacional", text: "Promuevo activamente el cumplimiento del Código de Integridad entre los servidores de la dependencia.", correct: "E", exp: "Correcto. Liderazgo ético en la cultura pública." },
+      { id: 37, tag: "Compromiso Organizacional", text: "Si conozco de una falta ética cometida por un compañero cercano, prefiero no intervenir para mantener el buen clima laboral.", correct: "A", exp: "Correcto (Muy en desacuerdo). La amiguismo no encubre omisiones éticas." },
+      { id: 38, tag: "Compromiso Organizacional", text: "Defiendo el prestigio institucional demostrando excelencia y ética en el ejercicio de mi cargo.", correct: "E", exp: "Correcto. Sentido de pertenencia y defensa del buen nombre público." },
+      { id: 39, tag: "Trabajo en Equipo", text: "Pongo a disposición del equipo mis conocimientos y mejores prácticas para fortalecer la capacidad técnica general de la entidad.", correct: "E", exp: "Correcto. Transferencia activa de conocimiento." },
+      { id: 40, tag: "Compromiso Organizacional", text: "Utilizo el tiempo de la jornada laboral exclusivamente para el cumplimiento de los objetivos institucionales.", correct: "E", exp: "Correcto. Respeto absoluto por los recursos del Estado." },
+
+      // Bloque 9
+      { id: 41, tag: "Toma de Decisiones", text: "Frente a una decisión técnica con opiniones divididas en el equipo, defino la postura final basándome en el marco legal aplicable.", correct: "E", exp: "Correcto. Criterio técnico-jurídico como eje decisor." },
+      { id: 42, tag: "Toma de Decisiones", text: "Dudo de mi criterio profesional si una postura sustentada legalmente genera rechazo en grupos de presión.", correct: "A", exp: "Correcto (Muy en desacuerdo). Firmeza normativa ante presiones externas." },
+      { id: 43, tag: "Toma de Decisiones", text: "Asumo la iniciativa de estructurar soluciones ante contingencias que afecten la prestación de servicios del sector.", correct: "E", exp: "Correcto. Proactividad en la resolución de problemas." },
+      { id: 44, tag: "Toma de Decisiones", text: "Dilato la expedición de un concepto especializado si considero que el contexto político institucional no es favorable.", correct: "A", exp: "Correcto (Muy en desacuerdo). La función técnica es imparcial y oportuna, libre de conveniencias políticas." },
+      { id: 45, tag: "Toma de Decisiones", text: "Evalúo de forma rigurosa las consecuencias financieras y jurídicas de las alternativas de decisión antes de recomendar su adopción.", correct: "E", exp: "Correcto. Gestión integral del riesgo en la decisión." },
+      { id: 46, tag: "Toma de Decisiones", text: "Justifico el incumplimiento de una norma procesal si con ello se logra un resultado institucional positivo a corto plazo.", correct: "A", exp: "Correcto (Muy en desacuerdo). El fin no justifica la ilegalidad del procedimiento." },
+      { id: 47, tag: "Pensamiento Analítico", text: "Sustento mis argumentos en datos verificables e indicadores objetivos, evitando interpretaciones puramente subjetivas.", correct: "E", exp: "Correcto. Objetividad y evidencia empírica en el análisis." },
+      { id: 48, tag: "Toma de Decisiones", text: "Modifico la valoración técnica de un proyecto si un superior jerárquico lo solicita de manera verbal.", correct: "A", exp: "Correcto (Muy en desacuerdo). Los conceptos no se alteran por orden informal." },
+      { id: 49, tag: "Pensamiento Analítico", text: "Establezco planes de contingencia para mitigar riesgos antes de ejecutar intervenciones institucionales.", correct: "E", exp: "Correcto. Planificación preventiva de riesgos." },
+      { id: 50, tag: "Compromiso Organizacional", text: "Promuevo que las decisiones de la dependencia se alineen de manera estricta con las metas del Plan de Desarrollo Departamental.", correct: "E", exp: "Correcto. Alineación con la planeación estratégica." }
+    ];
+
+    const optionsList = [
+      { code: "A", label: "Muy en Desacuerdo" },
+      { code: "B", label: "En Desacuerdo" },
+      { code: "C", label: "Neutral / Indeciso" },
+      { code: "D", label: "De Acuerdo" },
+      { code: "E", label: "Muy de Acuerdo" }
+    ];
+
+    const answers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = questions.map(q => `
+        <div class="q-card" id="q-card-${q.id}">
+          <span class="q-tag">${q.tag}</span>
+          <div class="q-text">${q.id}. ${q.text}</div>
+          <div class="options">
+            ${optionsList.map(opt => `
+              <button class="opt-btn" id="opt-${q.id}-${opt.code}" onclick="selectOpt(${q.id}, '${opt.code}')">
+                <span>${opt.label}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback" id="feedback-${q.id}"></div>
+        </div>
+      `).join('');
+    }
+
+    function selectOpt(qId, code) {
+      answers[qId] = code;
+      optionsList.forEach(opt => {
+        const btn = document.getElementById(`opt-${qId}-${opt.code}`);
+        if (opt.code === code) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+    }
+
+    function evaluarExam() {
+      let correctCount = 0;
+
+      questions.forEach(q => {
+        const selected = answers[q.id];
+        const feedbackEl = document.getElementById(`feedback-${q.id}`);
+
+        if (selected === q.correct) {
+          correctCount++;
+          feedbackEl.className = "feedback show correct";
+          feedbackEl.innerHTML = `<strong>✓ ¡Excelente!</strong> ${q.exp}`;
+        } else {
+          feedbackEl.className = "feedback show incorrect";
+          const correctLabel = optionsList.find(o => o.code === q.correct).label;
+          feedbackEl.innerHTML = `<strong>✗ Respuesta sugerida: ${correctLabel}</strong>.<br>${q.exp}`;
+        }
+      });
+
+      const finalScore = ((correctCount / questions.length) * 100).toFixed(1);
+      document.getElementById('score-display').innerText = `${finalScore} / 100`;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = renderQuiz;
+  </script>
+</body>
+</html>
